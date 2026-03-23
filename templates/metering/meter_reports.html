@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+
+{% block title %}Meter Reports - WBMS{% endblock %}
+
+{% block content_header %}
+<div class="container-fluid">
+    <div class="row mb-2">
+        <div class="col-sm-6">
+            <h1 class="m-0">Meter Reports</h1>
+        </div>
+        <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'metering:meter_list' %}">Water Meters</a></li>
+                <li class="breadcrumb-item active">Reports</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card card-primary">
+        <div class="card-header">
+            <h3 class="card-title">Comprehensive Meter Reports</h3>
+            <div class="card-tools">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="fas fa-download"></i> Export All
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right" style="min-width: 200px;">
+                        <a class="dropdown-item text-dark" href="{% url 'metering:export_all_meters_csv' %}">
+                            <i class="fas fa-file-csv text-success mr-2"></i> All Meters CSV
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-dark" href="{% url 'metering:export_all_meters_pdf' %}">
+                            <i class="fas fa-file-pdf text-danger mr-2"></i> All Meters PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Summary Statistics -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="info-box bg-info">
+                        <span class="info-box-icon"><i class="fas fa-tachometer-alt"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Total Meters</span>
+                            <span class="info-box-number">{{ total_meters }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-box bg-success">
+                        <span class="info-box-icon"><i class="fas fa-tint"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Total Consumption</span>
+                            <span class="info-box-number">{{ total_consumption|floatformat:2 }} L</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-box bg-warning">
+                        <span class="info-box-icon"><i class="fas fa-rupee-sign"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Total Revenue</span>
+                            <span class="info-box-number">₹{{ total_revenue|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-box bg-danger">
+                        <span class="info-box-icon"><i class="fas fa-chart-line"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Active Meters</span>
+                            <span class="info-box-number">{{ active_meters }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Date Range Filter -->
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Filter Reports</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="get" class="form-inline">
+                                <div class="form-group mr-3">
+                                    <label for="report_type" class="mr-2">Report Type:</label>
+                                    <select name="report_type" id="report_type" class="form-control">
+                                        <option value="all" {% if report_type == 'all' %}selected{% endif %}>All Meters</option>
+                                        <option value="active" {% if report_type == 'active' %}selected{% endif %}>Active Only</option>
+                                        <option value="inactive" {% if report_type == 'inactive' %}selected{% endif %}>Inactive Only</option>
+                                        <option value="billing" {% if report_type == 'billing' %}selected{% endif %}>Billing Summary</option>
+                                        <option value="usage" {% if report_type == 'usage' %}selected{% endif %}>Usage Summary</option>
+                                    </select>
+                                </div>
+                                <div class="form-group mr-3">
+                                    <label for="start_date" class="mr-2">From:</label>
+                                    <input type="date" name="start_date" class="form-control" value="{{ start_date|date:'Y-m-d' }}">
+                                </div>
+                                <div class="form-group mr-3">
+                                    <label for="end_date" class="mr-2">To:</label>
+                                    <input type="date" name="end_date" class="form-control" value="{{ end_date|date:'Y-m-d' }}">
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-filter"></i> Apply Filter
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Meters Report Table -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Meter Performance Report</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Device Name</th>
+                                            <th>Device ID</th>
+                                            <th>Status</th>
+                                            <th>Total Consumption (L)</th>
+                                            <th>Total Cost (₹)</th>
+                                            <th>Avg Daily Usage (L)</th>
+                                            <th>Last Sync</th>
+                                            <th>Client</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for meter in meters %}
+                                        <tr>
+                                            <td>{{ meter.device_name }}</td>
+                                            <td><code>{{ meter.device_id }}</code></td>
+                                            <td>
+                                                {% if meter.is_active %}
+                                                    <span class="badge badge-success">Active</span>
+                                                {% else %}
+                                                    <span class="badge badge-danger">Inactive</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ meter.total_consumption|floatformat:2 }}</td>
+                                            <td>₹{{ meter.total_cost|floatformat:2 }}</td>
+                                            <td>{{ meter.avg_daily_usage|floatformat:2 }}</td>
+                                            <td>{{ meter.last_sync|date:"d M Y, H:i"|default:"Never" }}</td>
+                                            <td>
+                                                {% if meter.client %}
+                                                    {{ meter.client.get_full_name }}
+                                                {% else %}
+                                                    <span class="text-muted">Unassigned</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="{% url 'metering:meter_detail' meter.id %}" class="btn btn-info" title="View">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                    <a href="{% url 'metering:meter_billing_report' meter.id %}?start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}" class="btn btn-success" title="Billing Report">
+                                                        <i class="fas fa-file-invoice-dollar"></i>
+                                                    </a>
+                                                    <a href="{% url 'metering:export_meter_report_pdf' meter.id %}?start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}" class="btn btn-danger" title="Download PDF">
+                                                        <i class="fas fa-file-pdf"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="9" class="text-center py-4 text-muted">No meters found.</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts Section (if data available) -->
+            {% if chart_data %}
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Consumption by Meter</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="consumptionChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Revenue by Meter</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="revenueChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Add custom CSS for dropdown menu -->
+<style>
+.dropdown-menu {
+    z-index: 1000 !important;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    border: 1px solid rgba(0, 0, 0, 0.15);
+}
+.dropdown-item {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+}
+</style>
+
+<!-- JSON data for JavaScript -->
+{% if chart_data %}
+    <script type="application/json" id="chart-data">
+        {{ chart_data|safe }}
+    </script>
+{% endif %}
+
+<!-- Chart.js script -->
+{% if chart_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Get chart data from JSON element
+    var chartDataElement = document.getElementById('chart-data');
+    if (!chartDataElement) return;
+    
+    try {
+        var chartData = JSON.parse(chartDataElement.textContent);
+        
+        // Consumption Chart
+        var consumptionCtx = document.getElementById('consumptionChart');
+        if (consumptionCtx) {
+            consumptionCtx = consumptionCtx.getContext('2d');
+            var consumptionChart = new Chart(consumptionCtx, {
+                type: 'bar',
+                data: {
+                    labels: chartData.labels || [],
+                    datasets: [{
+                        label: 'Consumption (L)',
+                        data: chartData.consumption || [],
+                        backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Liters'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Revenue Chart
+        var revenueCtx = document.getElementById('revenueChart');
+        if (revenueCtx) {
+            revenueCtx = revenueCtx.getContext('2d');
+            var revenueChart = new Chart(revenueCtx, {
+                type: 'bar',
+                data: {
+                    labels: chartData.labels || [],
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: chartData.revenue || [],
+                        backgroundColor: 'rgba(75, 192, 192, 0.5)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Rupees'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    } catch (error) {
+        console.error('Error parsing chart data:', error);
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

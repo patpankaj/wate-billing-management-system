@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% load currency_filters %}
+
+{% block title %}{{ meter.device_name }} - Billing Report - WBMS{% endblock %}
+
+{% block content_header %}
+<div class="container-fluid">
+    <div class="row mb-2">
+        <div class="col-sm-6">
+            <h1 class="m-0">Meter Billing Report</h1>
+        </div>
+        <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'metering:meter_list' %}">Water Meters</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'metering:meter_detail' meter.id %}">{{ meter.device_name }}</a></li>
+                <li class="breadcrumb-item active">Billing Report</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card card-primary">
+        <div class="card-header">
+            <h3 class="card-title">Billing Report - {{ meter.device_name }}</h3>
+            <div class="card-tools">
+                <div class="btn-group">
+                    <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown">
+                        <i class="fas fa-download"></i> Export Report
+                    </button>
+                    <div class="dropdown-menu">
+                        <a class="dropdown-item" href="{% url 'metering:export_meter_report_csv' meter.id %}?start_date={{ start_date }}&end_date={{ end_date }}">
+                            <i class="fas fa-file-csv"></i> Download as CSV
+                        </a>
+                        <a class="dropdown-item" href="{% url 'metering:export_meter_report_pdf' meter.id %}?start_date={{ start_date }}&end_date={{ end_date }}">
+                            <i class="fas fa-file-pdf"></i> Download as PDF
+                        </a>
+                    </div>
+                </div>
+                <a href="{% url 'metering:print_meter_report' meter.id %}?start_date={{ start_date }}&end_date={{ end_date }}" target="_blank" class="btn btn-info ml-2">
+                    <i class="fas fa-print"></i> Print Report
+                </a>
+                <a href="{% url 'metering:meter_detail' meter.id %}" class="btn btn-secondary ml-2">
+                    <i class="fas fa-arrow-left"></i> Back to Meter
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Date Range Selector -->
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <form method="get" class="form-inline">
+                        <div class="form-group mr-3">
+                            <label for="start_date" class="mr-2">From:</label>
+                            <input type="date" name="start_date" id="start_date" class="form-control" value="{{ start_date|date:'Y-m-d' }}">
+                        </div>
+                        <div class="form-group mr-3">
+                            <label for="end_date" class="mr-2">To:</label>
+                            <input type="date" name="end_date" id="end_date" class="form-control" value="{{ end_date|date:'Y-m-d' }}">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Generate Report
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Meter Information -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Meter Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="40%">Device Name:</th>
+                                    <td>{{ meter.device_name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Device ID:</th>
+                                    <td><code>{{ meter.device_id }}</code></td>
+                                </tr>
+                                <tr>
+                                    <th>Address:</th>
+                                    <td>{{ meter.meter_address|default:"Not specified" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Meter Type:</th>
+                                    <td>{{ meter.meter_type|default:"Not specified" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Report Summary</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="40%">Report Period:</th>
+                                    <td>{{ start_date|date:"d M Y" }} - {{ end_date|date:"d M Y" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Total Consumption:</th>
+                                    <td><strong>{{ total_consumption|floatformat:2 }} L</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Total Cost:</th>
+                                    <td><strong class="text-success">₹{{ total_cost|floatformat:2 }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Average Daily Usage:</th>
+                                    <td>{{ avg_daily_usage|floatformat:2 }} L</td>
+                                </tr>
+                                <tr>
+                                    <th>Average Daily Cost:</th>
+                                    <td>₹{{ avg_daily_cost|floatformat:2 }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Billing Records -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Billing Records</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            {% if billing_records %}
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Billing Month</th>
+                                            <th>Client</th>
+                                            <th>Previous Reading</th>
+                                            <th>Current Reading</th>
+                                            <th>Consumption</th>
+                                            <th>Rate per 100L</th>
+                                            <th>Amount</th>
+                                            <th>Penalty</th>
+                                            <th>Total</th>
+                                            <th>Status</th>
+                                            <th>Due Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for billing in billing_records %}
+                                        <tr>
+                                            <td>{{ billing.billing_month|date:"F Y" }}</td>
+                                            <td>
+                                                {% if billing.client %}
+                                                    {{ billing.client.get_full_name }}
+                                                    <br><small>{{ billing.client.code }}</small>
+                                                {% else %}
+                                                    <span class="text-muted">No client</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ billing.previous_reading }} L</td>
+                                            <td>{{ billing.current_reading }} L</td>
+                                            <td><strong>{{ billing.consumption }} L</strong></td>
+                                            <td>₹{{ billing.rate_per_hundred_liters|floatformat:2 }}</td>
+                                            <td>₹{{ billing.amount|floatformat:2 }}</td>
+                                            <td>
+                                                {% if billing.penalty > 0 %}
+                                                    <span class="text-danger">₹{{ billing.penalty|floatformat:2 }}</span>
+                                                {% else %}
+                                                    ₹0.00
+                                                {% endif %}
+                                            </td>
+                                            <td><strong>₹{{ billing.total_amount|floatformat:2 }}</strong></td>
+                                            <td>
+                                                {% if billing.status == 'paid' %}
+                                                    <span class="badge badge-success">Paid</span>
+                                                {% elif billing.status == 'pending' %}
+                                                    <span class="badge badge-warning">Pending</span>
+                                                {% else %}
+                                                    <span class="badge badge-danger">Overdue</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ billing.due_date|date:"d M Y" }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                    <tfoot class="bg-light">
+                                        <tr>
+                                            <th colspan="5">TOTALS</th>
+                                            <th></th>
+                                            <th>₹{{ total_amount|floatformat:2 }}</th>
+                                            <th>₹{{ total_penalty|floatformat:2 }}</th>
+                                            <th><strong>₹{{ total_cost|floatformat:2 }}</strong></th>
+                                            <th colspan="2">{{ billing_records|length }} records</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                <h4>No Billing Records Found</h4>
+                                <p>No billing records found for this meter in the selected period.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Usage Summary -->
+            {% if usage_summary %}
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Usage Summary by Month</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Month</th>
+                                            <th>Total Usage (L)</th>
+                                            <th>Total Cost (₹)</th>
+                                            <th>Average Daily Usage (L)</th>
+                                            <th>Peak Usage Day</th>
+                                            <th>Lowest Usage Day</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for summary in usage_summary %}
+                                        <tr>
+                                            <td>{{ summary.month|date:"F Y" }}</td>
+                                            <td>{{ summary.total_usage|floatformat:2 }} L</td>
+                                            <td>₹{{ summary.total_cost|floatformat:2 }}</td>
+                                            <td>{{ summary.avg_daily_usage|floatformat:2 }} L</td>
+                                            <td>{{ summary.peak_day|date:"d M" }} ({{ summary.peak_usage|floatformat:2 }} L)</td>
+                                            <td>{{ summary.low_day|date:"d M" }} ({{ summary.low_usage|floatformat:2 }} L)</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.form-inline .form-control {
+    width: auto;
+    display: inline-block;
+}
+
+.form-inline .form-group {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 10px;
+}
+</style>
+{% endblock %}

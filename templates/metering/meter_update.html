@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Meter - {{ meter.device_name }} - WBMS{% endblock %}
+
+{% block content_header %}
+<div class="container-fluid">
+    <div class="row mb-2">
+        <div class="col-sm-6">
+            <h1 class="m-0">Edit Meter</h1>
+        </div>
+        <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'metering:meter_list' %}">Water Meters</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'metering:meter_detail' meter.id %}">{{ meter.device_name }}</a></li>
+                <li class="breadcrumb-item active">Edit</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card card-primary">
+                <div class="card-header">
+                    <h3 class="card-title">Edit Meter Details</h3>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="card-body">
+                        {% for field in form %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                            <div class="text-danger small">{{ field.errors }}</div>
+                            {% endif %}
+                            {% if field.help_text %}
+                            <small class="form-text text-muted">{{ field.help_text }}</small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Update Meter
+                        </button>
+                        <a href="{% url 'metering:meter_detail' meter.id %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-info">
+                <div class="card-header">
+                    <h3 class="card-title">Meter Information</h3>
+                </div>
+                <div class="card-body">
+                    <p><strong>Device ID:</strong> <code>{{ meter.device_id }}</code></p>
+                    <p><strong>Original Name:</strong> {{ meter.device_name }}</p>
+                    <p><strong>Registered Date:</strong> {{ meter.added_at|date:"d M Y, H:i" }}</p>
+                    <p><strong>Last Sync:</strong> {{ meter.last_sync|date:"d M Y, H:i"|default:"Never" }}</p>
+                    <hr>
+                    <p class="text-muted small">
+                        <i class="fas fa-info-circle"></i>
+                        Note: Changing the device ID may affect data synchronization.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="card card-warning mt-4">
+                <div class="card-header">
+                    <h3 class="card-title">Quick Actions</h3>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'metering:meter_detail' meter.id %}" class="btn btn-info">
+                            <i class="fas fa-eye"></i> View Details
+                        </a>
+                        <a href="{% url 'metering:meter_billing_report' meter.id %}" class="btn btn-success">
+                            <i class="fas fa-file-invoice-dollar"></i> Billing Report
+                        </a>
+                        <button type="button" class="btn btn-secondary" onclick="syncMeter('{{ meter.id }}')">
+                            <i class="fas fa-sync-alt"></i> Sync Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function syncMeter(meterId) {
+    if (confirm('Sync this meter now?')) {
+        fetch(`/metering/api/sync-meter/${meterId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Meter sync initiated successfully!');
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error syncing meter. Please check console.');
+        });
+    }
+}
+</script>
+{% endblock %}

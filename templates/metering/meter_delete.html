@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Meter - WBMS{% endblock %}
+
+{% block content_header %}
+<div class="container-fluid">
+    <div class="row mb-2">
+        <div class="col-sm-6">
+            <h1 class="m-0">Delete Meter</h1>
+        </div>
+        <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'metering:meter_list' %}">Water Meters</a></li>
+                <li class="breadcrumb-item active">Delete</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card card-danger">
+                <div class="card-header">
+                    <h3 class="card-title">Confirm Meter Deletion</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Warning!</strong> This action cannot be undone.
+                    </div>
+                    
+                    <p>Are you sure you want to delete this meter?</p>
+                    
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5>Meter Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th width="40%">Device Name:</th>
+                                    <td>{{ meter.device_name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Device ID:</th>
+                                    <td><code>{{ meter.device_id }}</code></td>
+                                </tr>
+                                <tr>
+                                    <th>Address:</th>
+                                    <td>{{ meter.meter_address|default:"Not specified" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Meter Type:</th>
+                                    <td>{{ meter.meter_type|default:"Not specified" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Registered Date:</th>
+                                    <td>{{ meter.added_at|date:"d M Y, H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Last Sync:</th>
+                                    <td>{{ meter.last_sync|date:"d M Y, H:i"|default:"Never" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    {% if meter.usage_logs.exists %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <strong>Important:</strong> This meter has {{ meter.usage_logs.count }} usage logs recorded.
+                        Deleting it will also remove all usage history and associated billing records.
+                    </div>
+                    {% endif %}
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Note:</strong> If this meter is associated with any client, you should reassign the client to a different meter before deletion.
+                    </div>
+                </div>
+                
+                <div class="card-footer">
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Yes, Delete This Meter
+                        </button>
+                        <a href="{% url 'metering:meter_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

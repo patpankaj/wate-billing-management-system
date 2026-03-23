@@ -1,0 +1,619 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}User Management - Water Billing Management System{% endblock %}
+
+{% block page_title %}User Management{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Home</a></li>
+<li class="breadcrumb-item active">User Management</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-users me-2"></i>
+                    Registered Users
+                </h3>
+                <div class="card-tools">
+                    <a href="{% url 'accounts:create_user' %}" class="btn btn-success btn-sm me-2">
+                        <i class="fas fa-user-plus me-1"></i> Create New User
+                    </a>
+                    <span class="badge badge-info">{{ page_obj.paginator.count }} Total Users</span>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <!-- Toast Notification Container -->
+                <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 99999;">
+                    <!-- Toast will be inserted here -->
+                </div>
+
+                <!-- Search and Filter Form -->
+                <form method="get" class="mb-4">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <input type="text" name="search" class="form-control"
+                                    placeholder="Search by username, name, or email..." value="{{ search_query }}">
+                                <button class="btn btn-outline-secondary" type="submit">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select name="user_type" class="form-select">
+                                <option value="">All User Types</option>
+                                {% for value, label in user_types %}
+                                <option value="{{ value }}" {% if user_type_filter == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-filter me-1"></i> Filter
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Users Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Contact</th>
+                                <th>User Type</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user_obj in page_obj %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="me-3">
+                                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
+                                                style="width: 40px; height: 40px; font-weight: bold;">
+                                                {{ user_obj.first_name|first|upper }}{{ user_obj.last_name|first|upper }}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">{{ user_obj.get_full_name }}</div>
+                                            <small class="text-muted">@{{ user_obj.username }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div>
+                                        <i class="fas fa-envelope me-1"></i> {{ user_obj.email }}
+                                    </div>
+                                    {% if user_obj.phone %}
+                                    <div>
+                                        <i class="fas fa-phone me-1"></i> {{ user_obj.phone }}
+                                    </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if user_obj.user_type == 'admin' %}badge-danger
+                                        {% elif user_obj.user_type == 'staff' %}badge-warning
+                                        {% else %}badge-info{% endif %}">
+                                        {{ user_obj.get_user_type_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if user_obj.is_active %}
+                                    <span class="badge badge-success">Active</span>
+                                    {% else %}
+                                    <span class="badge badge-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small>{{ user_obj.date_joined|date:"M d, Y" }}</small>
+                                </td>
+                                <td>
+                                    {% if user_obj != user %}
+                                    <!-- View button (new) -->
+                                    <a href="{% url 'accounts:user_detail' user_obj.id %}" class="btn btn-sm btn-info me-1">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <div class="btn-group" role="group">
+                                        <button type="button" class="btn btn-sm btn-primary edit-user-btn"
+                                            data-user-id="{{ user_obj.id }}"
+                                            data-user-name="{{ user_obj.get_full_name }}"
+                                            data-user-type="{{ user_obj.user_type }}"
+                                            data-user-email="{{ user_obj.email }}"
+                                            data-user-phone="{{ user_obj.phone }}"
+                                            data-user-active="{{ user_obj.is_active|yesno:'true,false' }}">
+                                            <i class="fas fa-edit me-1"></i> Edit
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                            <span class="sr-only">Toggle Dropdown</span>
+                                        </button>
+                                        <ul class="dropdown-menu" style="min-width: 200px;">
+                                            {% for value, label in user_types %}
+                                            {% if value != user_obj.user_type %}
+                                            <li>
+                                                <a class="dropdown-item change-user-type" href="#"
+                                                    data-user-id="{{ user_obj.id }}" data-user-type="{{ value }}"
+                                                    data-user-name="{{ user_obj.get_full_name }}">
+                                                    <i class="fas fa-user-tag me-2"></i>Change to {{ label }}
+                                                </a>
+                                            </li>
+                                            {% endif %}
+                                            {% endfor %}
+                                            <li>
+                                                <hr class="dropdown-divider">
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item toggle-user-status" href="#"
+                                                    data-user-id="{{ user_obj.id }}"
+                                                    data-user-name="{{ user_obj.get_full_name }}"
+                                                    data-current-status="{{ user_obj.is_active|yesno:'true,false' }}">
+                                                    <i
+                                                        class="fas fa-{% if user_obj.is_active %}ban{% else %}check{% endif %} me-2"></i>
+                                                    {% if user_obj.is_active %}Deactivate{% else %}Activate{% endif %}
+                                                    User
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <hr class="dropdown-divider">
+                                            </li>
+                                            <li>
+                                                <a class="dropdown-item text-danger delete-user" href="#"
+                                                    data-user-id="{{ user_obj.id }}"
+                                                    data-user-name="{{ user_obj.get_full_name }}">
+                                                    <i class="fas fa-trash me-2"></i>Delete User
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                    {% else %}
+                                    <small class="text-muted">Current User</small>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4">
+                                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">No users found.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <nav aria-label="User pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if user_type_filter %}&user_type={{ user_type_filter }}{% endif %}">First</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if user_type_filter %}&user_type={{ user_type_filter }}{% endif %}">Previous</a>
+                        </li>
+                        {% endif %}
+
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if user_type_filter %}&user_type={{ user_type_filter }}{% endif %}">Next</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if user_type_filter %}&user_type={{ user_type_filter }}{% endif %}">Last</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-edit me-2"></i>Edit User Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" data-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editUserForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="editUserName" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="editUserName" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="editUserEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="editUserEmail" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="editUserPhone" class="form-label">Phone</label>
+                                <input type="text" class="form-control" id="editUserPhone" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="editUserType" class="form-label">User Role *</label>
+                                <select class="form-select" id="editUserType" required>
+                                    {% for value, label in user_types %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="editUserStatus" class="form-label">Status</label>
+                                <select class="form-select" id="editUserStatus">
+                                    <option value="true">Active</option>
+                                    <option value="false">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> You can only modify the user role and status. Other details are read-only
+                        for security.
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-primary" id="saveUserChanges">
+                    <i class="fas fa-save me-1"></i>Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete User Modal -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Delete User
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" data-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-warning me-2"></i>
+                    <strong>Warning:</strong> This action cannot be undone!
+                </div>
+                <p>Are you sure you want to permanently delete <strong id="deleteUserName"></strong>?</p>
+                <p class="text-muted">This will remove all user data and cannot be reversed.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" data-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteUser">
+                    <i class="fas fa-trash me-1"></i>Delete User
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change User Type Modal -->
+<div class="modal fade" id="changeUserTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change User Role</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" data-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to change <strong id="userName"></strong>'s role to <strong
+                        id="newUserType"></strong>?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                    data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmChangeUserType">Confirm Change</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Toast notification function
+    function showToast(type, message, title = 'Notification') {
+        const toastHtml = `
+        <div class="toast align-items-center text-white bg-${type} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    `;
+
+        const container = $('.toast-container');
+        container.append(toastHtml);
+
+        const toastElement = container.children().last();
+        const toast = new bootstrap.Toast(toastElement, { autohide: true, delay: 5000 });
+        toast.show();
+
+        // Remove toast after it's hidden
+        toastElement.on('hidden.bs.toast', function () {
+            $(this).remove();
+        });
+    }
+
+    $(document).ready(function () {
+        let selectedUserId = null;
+        let selectedUserType = null;
+
+        // Initialize Bootstrap tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // Handle edit user button click
+        $('.edit-user-btn').click(function (e) {
+            e.preventDefault();
+
+            const userId = $(this).data('user-id');
+            const userName = $(this).data('user-name');
+            const userType = $(this).data('user-type');
+            const userEmail = $(this).data('user-email');
+            const userPhone = $(this).data('user-phone');
+            const userActive = $(this).data('user-active');
+
+            // Populate the edit modal
+            $('#editUserForm').data('user-id', userId);
+            $('#editUserName').val(userName);
+            $('#editUserEmail').val(userEmail);
+            $('#editUserPhone').val(userPhone || 'Not provided');
+            $('#editUserType').val(userType);
+            $('#editUserStatus').val(userActive);
+
+            // Show modal
+            $('#editUserModal').modal('show');
+        });
+
+        // Handle save user changes
+        $('#saveUserChanges').click(function () {
+            const userId = $('#editUserForm').data('user-id');
+            const newUserType = $('#editUserType').val();
+            const newStatus = $('#editUserStatus').val();
+
+            if (userId && newUserType) {
+                // Show loading state
+                const $btn = $(this);
+                $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i>Saving...');
+
+                $.ajax({
+                    url: '{% url "accounts:update_user_type" 0 %}'.replace('0', userId),
+                    type: 'POST',
+                    data: {
+                        'user_type': newUserType,
+                        'is_active': newStatus,
+                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            $('#editUserModal').modal('hide');
+
+                            showToast('success', 'User details updated successfully!');
+                            setTimeout(() => location.reload(), 1500);
+                        } else {
+                            showToast('danger', 'Error: ' + response.message);
+                            $btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i>Save Changes');
+                        }
+                    },
+                    error: function (xhr) {
+                        showToast('danger', 'An error occurred while updating user details.');
+                        $btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i>Save Changes');
+                    }
+                });
+            }
+        });
+
+        // Handle change user type click (quick change)
+        $('.change-user-type').click(function (e) {
+            e.preventDefault();
+
+            selectedUserId = $(this).data('user-id');
+            selectedUserType = $(this).data('user-type');
+            const userName = $(this).data('user-name');
+            const userTypeLabel = $(this).text().replace('Change to ', '').trim();
+
+            $('#userName').text(userName);
+            $('#newUserType').text(userTypeLabel);
+
+            $('#changeUserTypeModal').modal('show');
+        });
+
+        // Handle confirm change user type (quick change)
+        $('#confirmChangeUserType').click(function () {
+            if (selectedUserId && selectedUserType) {
+                const $btn = $(this);
+                $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i>Changing...');
+
+                $.ajax({
+                    url: '{% url "accounts:update_user_type" 0 %}'.replace('0', selectedUserId),
+                    type: 'POST',
+                    data: {
+                        'user_type': selectedUserType,
+                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            $('#changeUserTypeModal').modal('hide');
+
+                            showToast('success', 'User role changed successfully!');
+                            setTimeout(() => location.reload(), 1500);
+                        } else {
+                            showToast('danger', 'Error: ' + response.message);
+                            $btn.prop('disabled', false).html('Confirm Change');
+                        }
+                    },
+                    error: function () {
+                        showToast('danger', 'An error occurred while updating user role.');
+                        $btn.prop('disabled', false).html('Confirm Change');
+                    }
+                });
+            }
+        });
+
+        // Handle toggle user status
+        $('.toggle-user-status').click(function (e) {
+            e.preventDefault();
+
+            const userId = $(this).data('user-id');
+            const userName = $(this).data('user-name');
+            const currentStatus = $(this).data('current-status') === 'true';
+            const newStatus = !currentStatus;
+            const action = newStatus ? 'activate' : 'deactivate';
+
+            if (confirm(`Are you sure you want to ${action} ${userName}?`)) {
+                $.ajax({
+                    url: '{% url "accounts:update_user_type" 0 %}'.replace('0', userId),
+                    type: 'POST',
+                    data: {
+                        'is_active': newStatus,
+                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            showToast('success', `User ${action}d successfully!`);
+                            setTimeout(() => location.reload(), 1500);
+                        } else {
+                            showToast('danger', 'Error: ' + response.message);
+                        }
+                    },
+                    error: function () {
+                        showToast('danger', 'An error occurred while updating user status.');
+                    }
+                });
+            }
+        });
+
+        // Handle delete user button click
+        $('.delete-user').click(function (e) {
+            e.preventDefault();
+
+            const userId = $(this).data('user-id');
+            const userName = $(this).data('user-name');
+
+            // Set user info in modal
+            $('#deleteUserName').text(userName);
+            $('#confirmDeleteUser').data('user-id', userId);
+
+            // Show delete modal
+            $('#deleteUserModal').modal('show');
+        });
+
+        // Handle confirm delete user
+        $('#confirmDeleteUser').click(function () {
+            const userId = $(this).data('user-id');
+
+            if (userId) {
+                // Show loading state
+                const $btn = $(this);
+                $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i>Deleting...');
+
+                $.ajax({
+                    url: '{% url "accounts:delete_user" 0 %}'.replace('0', userId),
+                    type: 'POST',
+                    data: {
+                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                    },
+                    success: function (response) {
+                        $('#deleteUserModal').modal('hide');
+
+                        if (response.success) {
+                            showToast('success', response.message);
+                            setTimeout(() => location.reload(), 1500);
+                        } else {
+                            showToast('danger', 'Error: ' + response.message);
+                            $btn.prop('disabled', false).html('<i class="fas fa-trash me-1"></i>Delete User');
+                        }
+                    },
+                    error: function () {
+                        $('#deleteUserModal').modal('hide');
+
+                        showToast('danger', 'An error occurred while deleting the user.');
+                        $btn.prop('disabled', false).html('<i class="fas fa-trash me-1"></i>Delete User');
+                    }
+                });
+            }
+        });
+
+        // Handle modal close events
+        $('.modal').on('hidden.bs.modal', function () {
+            // Reset form states
+            $('.modal button[type="button"]').prop('disabled', false);
+            $('.modal button[type="button"]').each(function () {
+                const originalText = $(this).data('original-text') || $(this).html();
+                $(this).html(originalText);
+            });
+        });
+
+        // Store original button text
+        $('.modal button[type="button"]').each(function () {
+            $(this).data('original-text', $(this).html());
+        });
+
+        // Show any Django messages as toasts
+        /* {% if messages %} */
+        /* {% for message in messages %} */
+        // showToast('{{ message.tags|default:"info" }}', '{{ message|safe|escapejs }}');
+        /* {% endfor %} */
+        /* {% endif %} */
+    });
+</script>
+{% endblock %}

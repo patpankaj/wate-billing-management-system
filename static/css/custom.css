@@ -1,0 +1,381 @@
+/* Global Styles */
+body {
+    font-family: 'Poppins', sans-serif;
+    color: #495057;
+    background-color: #f4f6f9;
+}
+
+/* Sidebar Styling */
+.main-sidebar {
+    background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+    box-shadow: 3px 0 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Perfect Logo Styling - Enhanced */
+.brand-link {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.brand-link:hover {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.brand-link:hover .brand-image {
+    transform: scale(1.08) rotate(2deg);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.brand-link:hover .brand-image img {
+    border-color: #ffed4e;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+}
+
+.brand-link .brand-image {
+    transition: all 0.3s ease;
+}
+
+/* Logo Animation */
+@keyframes logoGlow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+    }
+
+    50% {
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+    }
+}
+
+.brand-image img {
+    animation: logoGlow 3s ease-in-out infinite;
+}
+
+/* Perfect Text Rendering */
+.brand-text {
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.nav-sidebar>.nav-item>.nav-link {
+    color: rgba(255, 255, 255, 0.8);
+    padding: 0.8rem 1.2rem;
+    margin: 2px 8px;
+    border-radius: 6px;
+    transition: all 0.3s;
+}
+
+.nav-sidebar>.nav-item>.nav-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    transform: translateX(5px);
+}
+
+.nav-sidebar>.nav-item>.nav-link.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.nav-treeview>.nav-item>.nav-link {
+    padding-left: 3rem;
+}
+
+/* Content Styling */
+.content-wrapper {
+    background: #f4f6f9;
+}
+
+.content-header h1 {
+    font-weight: 600;
+    font-size: 1.8rem;
+    color: #2c3e50;
+}
+
+/* Glassmorphism Card Styling */
+.card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    border: none;
+    margin-bottom: 1.5rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Premium Card Header */
+.card-header {
+    background: #ffffff;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 1.2rem 1.5rem;
+    border-radius: 12px 12px 0 0 !important;
+}
+
+.card-primary.card-outline {
+    border-top: 3px solid #667eea;
+}
+
+.card-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #2c3e50;
+}
+
+/* Alert Styling */
+.alert {
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: none;
+    padding: 1rem 1.25rem;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    color: #155724;
+    border-left: 4px solid #28a745;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+    color: #0c5460;
+    border-left: 4px solid #17a2b8;
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    color: #856404;
+    border-left: 4px solid #ffc107;
+}
+
+.alert-danger,
+.alert-error {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    color: #721c24;
+    border-left: 4px solid #dc3545;
+}
+
+/* Premium Table Styling */
+.table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+.table thead th {
+    background-color: #f8f9fa;
+    color: #6c757d;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #e9ecef;
+    padding: 12px 15px;
+}
+
+.table tbody td {
+    padding: 12px 15px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f0f0;
+    color: #555;
+    font-size: 0.95rem;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f8f9ff;
+    transform: scale(1);
+    /* Prevent layout shift */
+}
+
+/* Badge Styling */
+.badge {
+    padding: 0.5em 0.8em;
+    font-weight: 500;
+    border-radius: 6px;
+    font-size: 85%;
+}
+
+/* Button Styling */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #5e72e4 0%, #6a45a5 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(102, 126, 234, 0.4);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #2dce89 0%, #2dcecc 100%);
+    border: none;
+}
+
+.btn-success:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(45, 206, 137, 0.4);
+}
+
+.btn-info {
+    background: linear-gradient(135deg, #11cdef 0%, #1171ef 100%);
+    border: none;
+}
+
+.btn-info:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(17, 205, 239, 0.4);
+}
+
+/* Custom Utilities */
+.text-premium {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Dashboard Widgets */
+.small-box {
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    transition: transform 0.3s;
+}
+
+.small-box:hover {
+    transform: translateY(-5px);
+}
+
+.small-box .icon {
+    top: 15px;
+    right: 15px;
+    opacity: 0.2;
+}
+
+/* Custom Dropdown Styling */
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15) !important;
+    border-radius: 8px !important;
+    padding: 0.5rem;
+    margin-top: 8px;
+    background-color: #ffffff;
+}
+
+.dropdown-item {
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    color: #495057;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+}
+
+.dropdown-item:hover {
+    background-color: #f0f2f5;
+    color: #667eea;
+    transform: translateX(5px);
+}
+
+.dropdown-item i {
+    width: 20px;
+    text-align: center;
+    margin-right: 8px;
+    color: #667eea;
+}
+/* Add to your global CSS file (adminlte.css or custom.css) */
+.dropdown-menu {
+    color: #212529 !important;
+    background-color: #fff !important;
+}
+
+.dropdown-item {
+    color: #212529 !important;
+}
+
+.dropdown-item:hover {
+    color: #16181b !important;
+    background-color: #f8f9fa !important;
+}
+
+/* Fix for dropdown menu text visibility */
+.dropdown-menu {
+    color: #000 !important;
+    background-color: #fff !important;
+    border: 1px solid rgba(0,0,0,.15) !important;
+}
+
+.dropdown-menu .dropdown-item {
+    color: #000 !important;
+    background-color: transparent !important;
+}
+
+.dropdown-menu .dropdown-item:hover {
+    background-color: #f8f9fa !important;
+    color: #000 !important;
+}
+
+/* Fix for modal close button */
+.btn-close {
+    background: transparent url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000'%3e%3cpath d='M.293.293a1 1 0 011.414 0L8 6.586 14.293.293a1 1 0 111.414 1.414L9.414 8l6.293 6.293a1 1 0 01-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 01-1.414-1.414L6.586 8 .293 1.707a1 1 0 010-1.414z'/%3e%3c/svg%3e") center/1em auto no-repeat !important;
+    opacity: 0.5;
+}
+
+.btn-close:hover {
+    opacity: 1;
+}
+
+/* Fix for white close button in dark modals */
+.modal-header .btn-close-white {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Fix for alert notifications */
+.alert {
+    position: relative;
+    z-index: 9999;
+    border: 1px solid transparent;
+}
+
+/* Toast notifications */
+.toast-container {
+    z-index: 99999;
+}
+
+/* Ensure proper stacking */
+.modal {
+    z-index: 1050 !important;
+}
+
+.modal-backdrop {
+    z-index: 1040 !important;
+}
+
+/* Fix for form controls */
+.form-control, .form-select {
+    height: 38px;
+    padding: 6px 12px;
+    font-size: 14px;
+}
+
+.btn {
+    padding: 6px 12px;
+    font-size: 14px;
+}

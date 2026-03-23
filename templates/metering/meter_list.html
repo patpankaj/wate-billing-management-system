@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}Water Meters - WBMS{% endblock %}
+
+{% block content_header %}
+<div class="container-fluid">
+    <div class="row mb-2">
+        <div class="col-sm-6">
+            <h1 class="m-0">Water Meters</h1>
+        </div>
+        <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Home</a></li>
+                <li class="breadcrumb-item active">Water Meters</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="row mb-4">
+        <div class="col-lg-4 col-6">
+            <!-- small box -->
+            <div class="small-box bg-info"
+                style="background: linear-gradient(135deg, #11cdef 0%, #1171ef 100%) !important;">
+                <div class="inner text-white">
+                    <h3>{{ meters.count|default:"0" }}</h3>
+                    <p>Total Meters</p>
+                </div>
+                <div class="icon">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <a href="#" class="small-box-footer text-white" style="background: rgba(0,0,0,0.1);">More info <i
+                        class="fas fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <!-- ./col -->
+        <div class="col-lg-4 col-6">
+            <!-- small box -->
+            <div class="small-box bg-success"
+                style="background: linear-gradient(135deg, #2dce89 0%, #2dcecc 100%) !important;">
+                <div class="inner text-white">
+                    <h3>{{ meters.count|default:"0" }}</h3>
+                    <p>Active Meters</p>
+                </div>
+                <div class="icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <a href="#" class="small-box-footer text-white" style="background: rgba(0,0,0,0.1);">More info <i
+                        class="fas fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <!-- ./col -->
+        <div class="col-lg-4 col-6">
+            <!-- small box -->
+            <div class="small-box bg-warning"
+                style="background: linear-gradient(135deg, #fb6340 0%, #fbb140 100%) !important;">
+                <div class="inner text-white">
+                    <h3>{{ meters.count|default:"0" }}</h3>
+                    <p>Issues / Alerts</p>
+                </div>
+                <div class="icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <a href="#" class="small-box-footer text-white" style="background: rgba(0,0,0,0.1);">More info <i
+                        class="fas fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-primary card-outline">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title"><i class="fas fa-tachometer-alt mr-1"></i> My registered meters</h3>
+            <div class="card-tools ml-auto">
+                <a href="{% url 'metering:meter_sync' %}" class="btn btn-sm btn-info mr-2">
+                    <i class="fas fa-sync-alt mr-1"></i> Sync Now
+                </a>
+                <a href="{% url 'metering:add_meter' %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus mr-1"></i> Register New Meter
+                </a>
+                <a href="{% url 'metering:meter_reports' %}" class="btn btn-sm btn-success ml-2">
+                    <i class="fas fa-chart-bar mr-1"></i> View Reports
+                </a>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Device Name</th>
+                        <th>Device ID</th>
+                        <th>Latest Reading</th>
+                        <th>Address</th>
+                        <th>Type</th>
+                        <th>Added At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for meter in meters %}
+                    <tr>
+                        <td>{{ meter.device_name }}</td>
+                        <td><code>{{ meter.device_id }}</code></td>
+                        <td id="reading-{{ meter.device_id }}">{{ meter.last_reading|default:"0.00" }} L</td>
+                        <td>{{ meter.meter_address|default:"-" }}</td>
+                        <td>{{ meter.meter_type|default:"-" }}</td>
+                        <td>{{ meter.added_at|date:"d M Y, H:i" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'metering:meter_detail' meter.id %}" class="btn btn-info"
+                                    title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'metering:meter_update' meter.id %}" class="btn btn-warning"
+                                    title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'metering:meter_delete' meter.id %}" class="btn btn-danger"
+                                    title="Delete"
+                                    onclick="return confirm('Are you sure you want to delete this meter?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                                <a href="{% url 'metering:meter_billing_report' meter.id %}" class="btn btn-success"
+                                    title="Billing Report">
+                                    <i class="fas fa-file-invoice-dollar"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No water meters registered yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if is_paginated %}
+        <div class="card-footer">
+            <div class="row">
+                <div class="col-sm-12 col-md-5">
+                    <div class="dataTables_info">
+                        Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+                        entries
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-7">
+                    <div class="dataTables_paginate paging_simple_numbers">
+                        <ul class="pagination justify-content-end">
+                            {% if page_obj.has_previous %}
+                            <li class="paginate_button page-item">
+                                <a href="?page={{ page_obj.previous_page_number }}" class="page-link">Previous</a>
+                            </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                            <li class="paginate_button page-item active">
+                                <a href="#" class="page-link">{{ num }}</a>
+                            </li>
+                            {% else %}
+                            <li class="paginate_button page-item">
+                                <a href="?page={{ num }}" class="page-link">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                            {% endfor %}
+
+                            {% if page_obj.has_next %}
+                            <li class="paginate_button page-item">
+                                <a href="?page={{ page_obj.next_page_number }}" class="page-link">Next</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+</div>
+
+{% block extra_js %}
+<script>
+    $(document).ready(function () {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = protocol + '//' + window.location.host + '/ws/usage-updates/{{ request.user.id }}/';
+
+        console.log('Connecting to Usage Socket:', wsUrl);
+        const usageSocket = new WebSocket(wsUrl);
+
+        usageSocket.onmessage = function (e) {
+            try {
+                const data = JSON.parse(e.data);
+                console.log('Usage update received:', data);
+
+                if (data.message && data.message.device_id) {
+                    const deviceId = data.message.device_id;
+                    const totalUsage = parseFloat(data.message.total_usage).toFixed(2);
+
+                    // Update table cell with animation
+                    const $cell = $(`#reading-${deviceId}`);
+                    if ($cell.length) {
+                        $cell.fadeOut(200, function () {
+                            $(this).text(totalUsage + ' L').fadeIn(200);
+                            $(this).addClass('text-success font-weight-bold');
+                            setTimeout(() => {
+                                $(this).removeClass('text-success font-weight-bold');
+                            }, 2000);
+                        });
+                    }
+                }
+            } catch (err) {
+                console.error('Error processing usage message:', err);
+            }
+        };
+
+        usageSocket.onclose = function (e) {
+            console.log('Usage socket closed');
+        };
+    });
+</script>
+{% endblock %}
+{% endblock %}

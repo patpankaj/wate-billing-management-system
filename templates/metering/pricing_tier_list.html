@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Pricing Tiers - WBMS{% endblock %}
+
+{% block content_header %}
+<div class="container-fluid">
+    <div class="row mb-2">
+        <div class="col-sm-6">
+            <h1 class="m-0">Pricing Tiers</h1>
+        </div>
+        <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'metering:meter_list' %}">Metering</a></li>
+                <li class="breadcrumb-item active">Pricing Tiers</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card card-primary card-outline">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-layer-group mr-1"></i> Current Pricing Tiers</h3>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Limit (Liters)</th>
+                                <th>Price per 100L</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tier in tiers %}
+                            <tr>
+                                <td>{{ tier.tier_order }}</td>
+                                <td>{{ tier.limit_liters|default:"Unlimited" }}</td>
+                                <td>₹{{ tier.price_per_hundred_liters }}</td>
+                                <td><span class="badge badge-success">Active</span></td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">
+                                    No pricing tiers defined. Using ordinary rate:
+                                    <strong>₹{{ user.ordinary_rate|default:"10.00" }}</strong>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Tiered pricing is applied if your account is set to "Tiered" plan.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card card-info">
+                <div class="card-header">
+                    <h3 class="card-title">Pricing Plan Info</h3>
+                </div>
+                <div class="card-body">
+                    <p><strong>Current Plan:</strong> {{ user.get_pricing_plan_type_display }}</p>
+                    <p><strong>Ordinary Rate:</strong> ₹{{ user.ordinary_rate|default:"10.00" }} / 100L</p>
+                    <hr>
+                    <p class="text-sm">To change your pricing plan or ordinary rate, please contact the administrator.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,856 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Usage Report - {{ meter.device_name }} - WBMS</title>
+    
+    <!-- Modern Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --primary-dark: #2980b9;
+            --secondary-color: #2ecc71;
+            --dark-color: #2c3e50;
+            --light-color: #f8f9fa;
+            --gray-color: #95a5a6;
+            --danger-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .report-container {
+            max-width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: white;
+            box-shadow: var(--shadow);
+            border-radius: var(--radius);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .report-header {
+            background: linear-gradient(135deg, var(--dark-color) 0%, #1a2530 100%);
+            color: white;
+            padding: 40px 50px 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .report-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 100%);
+            border-radius: 50%;
+            transform: translate(150px, -150px);
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .report-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .report-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 25px;
+            font-weight: 400;
+        }
+
+        .company-logo {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255,255,255,0.1);
+            padding: 12px 25px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .report-body {
+            padding: 40px 50px;
+        }
+
+        /* Print Controls */
+        .print-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--dark-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(243, 156, 18, 0.3);
+        }
+
+        /* Info Cards */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .info-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 25px;
+            position: relative;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .info-card.primary {
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .info-card.success {
+            border-top: 4px solid var(--success-color);
+        }
+
+        .info-card-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-card.success .info-card-icon {
+            background: linear-gradient(135deg, var(--success-color), #219653);
+        }
+
+        .info-card-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gray-color);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .info-card-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 5px;
+        }
+
+        .info-card-subtext {
+            font-size: 13px;
+            color: var(--gray-color);
+        }
+
+        /* Summary Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: var(--radius);
+            padding: 25px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--gray-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin: 30px 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .table-title {
+            padding: 20px 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-title i {
+            color: var(--primary-color);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background: var(--light-color);
+        }
+
+        .data-table th {
+            padding: 18px 20px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dark-color);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .data-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            color: #555;
+        }
+
+        .data-table tbody tr:hover {
+            background: rgba(52, 152, 219, 0.05);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-success {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success-color);
+            border: 1px solid rgba(39, 174, 96, 0.2);
+        }
+
+        .status-danger {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger-color);
+            border: 1px solid rgba(231, 76, 60, 0.2);
+        }
+
+        .status-warning {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning-color);
+            border: 1px solid rgba(243, 156, 18, 0.2);
+        }
+
+        .status-info {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--primary-color);
+            border: 1px solid rgba(52, 152, 219, 0.2);
+        }
+
+        /* Alert */
+        .alert {
+            padding: 20px;
+            border-radius: var(--radius-sm);
+            margin: 25px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            border-left: 4px solid;
+        }
+
+        .alert-info {
+            background: rgba(52, 152, 219, 0.1);
+            border-color: var(--primary-color);
+            color: var(--dark-color);
+        }
+
+        .alert-icon {
+            font-size: 20px;
+            color: var(--primary-color);
+            margin-top: 2px;
+        }
+
+        /* No Data */
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray-color);
+        }
+
+        .no-data-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        /* Footer */
+        .report-footer {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--gray-color);
+            font-size: 13px;
+        }
+
+        .watermark {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            opacity: 0.03;
+            font-size: 80px;
+            font-weight: 900;
+            color: var(--dark-color);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+            }
+            
+            .report-container {
+                max-width: 100%;
+                min-height: auto;
+                box-shadow: none;
+                border-radius: 0;
+                margin: 0;
+            }
+            
+            .print-controls {
+                display: none !important;
+            }
+            
+            .btn {
+                display: none !important;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .watermark {
+                display: none;
+            }
+            
+            @page {
+                margin: 20mm;
+                size: A4 portrait;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .report-header,
+            .report-body {
+                padding: 30px 25px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .print-controls {
+                position: relative;
+                top: 0;
+                right: 0;
+                justify-content: center;
+                flex-wrap: wrap;
+                margin-bottom: 20px;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .report-container {
+            animation: fadeIn 0.6s ease-out;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Print Controls -->
+    <div class="print-controls no-print">
+        <button onclick="window.print()" class="btn btn-primary">
+            <i class="fas fa-print"></i> Print Report
+        </button>
+        <button onclick="window.close()" class="btn btn-secondary">
+            <i class="fas fa-times"></i> Close Window
+        </button>
+        {% if not usage_logs %}
+        <a href="?start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}&demo=true" class="btn btn-warning">
+            <i class="fas fa-bolt"></i> Generate Demo Data
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Report Container -->
+    <div class="report-container">
+        
+        <!-- Watermark -->
+        <div class="watermark">WBMS</div>
+
+        <!-- Header -->
+        <div class="report-header">
+            <div class="header-content">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px;">
+                    <div>
+                        <h1 class="report-title">Water Usage Report</h1>
+                        <div class="report-subtitle">
+                            {{ meter.device_name }} • {{ meter.device_id }}
+                        </div>
+                    </div>
+                    <div class="company-logo">
+                        <i class="fas fa-tint" style="margin-right: 10px; font-size: 20px;"></i>
+                        <span style="font-weight: 600;">WBMS</span>
+                    </div>
+                </div>
+                
+                <div class="info-grid">
+                    <div class="info-card primary">
+                        <div class="info-card-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="info-card-title">Client</div>
+                        <div class="info-card-value">
+                            {% if associated_client %}
+                                {{ associated_client.get_full_name|default:"Unassigned" }}
+                            {% else %}
+                                Unassigned
+                            {% endif %}
+                        </div>
+                        <div class="info-card-subtext">
+                            {% if associated_client %}
+                                {{ associated_client.code|default:"" }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="info-card success">
+                        <div class="info-card-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="info-card-title">Report Period</div>
+                        <div class="info-card-value">{{ date_range_days }} days</div>
+                        <div class="info-card-subtext">
+                            {{ start_date|date:"M d" }} - {{ end_date|date:"M d, Y" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="report-body">
+            
+            <!-- Summary Statistics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="stat-value">{{ total_consumption|floatformat:2 }} L</div>
+                    <div class="stat-label">Total Consumption</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <div class="stat-value">₹{{ total_cost|floatformat:2 }}</div>
+                    <div class="stat-label">Total Cost</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-value">{{ avg_daily_usage|floatformat:2 }} L/day</div>
+                    <div class="stat-label">Avg Daily Usage</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <div class="stat-value">₹{{ avg_daily_cost|floatformat:2 }}/day</div>
+                    <div class="stat-label">Avg Daily Cost</div>
+                </div>
+            </div>
+
+            <!-- Usage Details Table -->
+            <div class="table-container">
+                <div class="table-title">
+                    <i class="fas fa-history"></i> Usage Details
+                </div>
+                
+                {% if usage_logs %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Usage (L)</th>
+                            <th>Cost (₹)</th>
+                            <th>Rate / 100L</th>
+                            <th>Valve Status</th>
+                            <th>Battery</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in usage_logs %}
+                        <tr>
+                            <td>{{ log.created_at|date:"M d, Y H:i" }}</td>
+                            <td style="font-weight: 600; color: var(--primary-color);">
+                                {{ log.usage_liters|floatformat:2 }} L
+                            </td>
+                            <td style="font-weight: 600; color: var(--success-color);">
+                                ₹{{ log.usage_cost|floatformat:2 }}
+                            </td>
+                            <td>₹{{ log.usage_price_per_hundred_liters|floatformat:2 }}</td>
+                            <td>
+                                <span class="status-badge {% if log.reading_valve_status == 'open' %}status-success{% else %}status-danger{% endif %}">
+                                    {% if log.reading_valve_status == 'open' %}
+                                        <i class="fas fa-check-circle"></i> Open
+                                    {% else %}
+                                        <i class="fas fa-times-circle"></i> Closed
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-info">
+                                    <i class="fas fa-battery-{% if log.reading_battery_status == 'good' %}full{% else %}quarter{% endif %}"></i>
+                                    {{ log.reading_battery_status|default:"N/A"|title }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <!-- Table Summary -->
+                <div style="background: var(--light-color); padding: 20px 30px; border-top: 1px solid var(--border-color);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="font-weight: 600; color: var(--dark-color);">
+                            <i class="fas fa-chart-bar" style="margin-right: 8px;"></i>
+                            Summary
+                        </div>
+                        <div style="display: flex; gap: 30px;">
+                            <div style="text-align: right;">
+                                <div style="font-size: 12px; color: var(--gray-color); text-transform: uppercase;">Total Usage</div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--primary-color);">
+                                    {{ total_consumption|floatformat:2 }} L
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 12px; color: var(--gray-color); text-transform: uppercase;">Total Cost</div>
+                                <div style="font-size: 18px; font-weight: 700; color: var(--success-color);">
+                                    ₹{{ total_cost|floatformat:2 }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% else %}
+                <div class="no-data">
+                    <div class="no-data-icon">
+                        <i class="fas fa-water"></i>
+                    </div>
+                    <h3 style="margin-bottom: 10px; color: var(--dark-color);">No Usage Data Found</h3>
+                    <p style="margin-bottom: 20px; max-width: 400px; margin-left: auto; margin-right: auto;">
+                        No usage logs were recorded for the selected period.
+                    </p>
+                    {% if not request.GET.demo %}
+                    <a href="?start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}&demo=true" 
+                       class="btn btn-warning no-print">
+                        <i class="fas fa-bolt"></i> Generate Sample Data
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- No Billing Records Alert -->
+            {% if not billing_records and usage_logs %}
+            <div class="alert alert-info">
+                <div class="alert-icon">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <div>
+                    <div style="font-weight: 600; margin-bottom: 5px; color: var(--dark-color);">
+                        No Billing Records Found
+                    </div>
+                    <div style="font-size: 14px; line-height: 1.5;">
+                        The system automatically generates billing records when water is consumed. 
+                        Usage logs are available above. To sync your meter data, use the Sync button in the meter details.
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Additional Information -->
+            {% if latest_log %}
+            <div class="table-container" style="margin-top: 40px;">
+                <div class="table-title">
+                    <i class="fas fa-info-circle"></i> Meter Information
+                </div>
+                <div style="padding: 30px;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                        <div>
+                            <div style="font-size: 12px; color: var(--gray-color); text-transform: uppercase; margin-bottom: 8px; font-weight: 600;">
+                                Meter Status
+                            </div>
+                            <div>
+                                <span class="status-badge {% if meter.is_active %}status-success{% else %}status-danger{% endif %}">
+                                    {% if meter.is_active %}
+                                        <i class="fas fa-check-circle"></i> Active
+                                    {% else %}
+                                        <i class="fas fa-times-circle"></i> Inactive
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div style="font-size: 12px; color: var(--gray-color); text-transform: uppercase; margin-bottom: 8px; font-weight: 600;">
+                                Last Reading
+                            </div>
+                            <div style="font-weight: 600; color: var(--dark-color);">
+                                {{ latest_log.created_at|date:"M d, Y H:i" }}
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div style="font-size: 12px; color: var(--gray-color); text-transform: uppercase; margin-bottom: 8px; font-weight: 600;">
+                                Accumulated Usage
+                            </div>
+                            <div style="font-weight: 600; color: var(--primary-color);">
+                                {{ latest_log.reading_accumulated_usage|floatformat:2 }} L
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div style="font-size: 12px; color: var(--gray-color); text-transform: uppercase; margin-bottom: 8px; font-weight: 600;">
+                                Report Generated
+                            </div>
+                            <div style="font-weight: 600; color: var(--dark-color);">
+                                {{ current_date|date:"M d, Y H:i" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Footer -->
+            <div class="report-footer">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+                    <div style="text-align: left;">
+                        <div style="font-weight: 600; color: var(--dark-color); margin-bottom: 5px;">
+                            Water Billing Management System
+                        </div>
+                        <div style="font-size: 12px;">
+                            Automated Report • ID: {{ meter.id|slice:":8"|upper }}
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: right;">
+                        <div style="font-size: 12px; margin-bottom: 5px;">
+                            Report Period: {{ start_date|date:"M d, Y" }} - {{ end_date|date:"M d, Y" }}
+                        </div>
+                        <div style="font-size: 11px; color: var(--gray-color);">
+                            This is a computer-generated document
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color); font-size: 11px; color: var(--gray-color);">
+                    <i class="fas fa-shield-alt" style="margin-right: 5px;"></i>
+                    For verification or discrepancies, contact system administrator within 7 days of report generation.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add print functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add page numbers for print
+            window.addEventListener('beforeprint', function() {
+                const totalPages = Math.ceil(document.body.scrollHeight / window.innerHeight);
+                const pageInfo = document.createElement('div');
+                pageInfo.style.cssText = `
+                    position: fixed;
+                    bottom: 10px;
+                    right: 20px;
+                    font-size: 10px;
+                    color: #95a5a6;
+                    background: white;
+                    padding: 4px 8px;
+                    border-radius: 4px;
+                    border: 1px solid #e0e0e0;
+                `;
+                pageInfo.textContent = `Page 1 of ${totalPages}`;
+                document.body.appendChild(pageInfo);
+            });
+            
+            // Auto-print after 1 second (optional)
+            // setTimeout(() => {
+            //     window.print();
+            // }, 1000);
+        });
+    </script>
+
+</body>
+</html>

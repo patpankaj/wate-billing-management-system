@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Register New Meter - WBMS{% endblock %}
+
+{% block content_header %}
+<div class="container-fluid">
+    <div class="row mb-2">
+        <div class="col-sm-6">
+            <h1 class="m-0">Register Meter</h1>
+        </div>
+        <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'metering:meter_list' %}">Water Meters</a></li>
+                <li class="breadcrumb-item active">Register</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card card-primary">
+                <div class="card-header">
+                    <h3 class="card-title">Meter Details</h3>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="card-body">
+                        {% for field in form %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                            <div class="text-danger small">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="card-footer text-right">
+                        <a href="{% url 'metering:meter_list' %}" class="btn btn-secondary mr-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Register Meter</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card card-info">
+                <div class="card-header">
+                    <h3 class="card-title">Instructions</h3>
+                </div>
+                <div class="card-body">
+                    <p>To register a new smart water meter, please provide the following details:</p>
+                    <ul>
+                        <li><strong>Device ID:</strong> The unique identifier found on the meter casing or packaging.
+                        </li>
+                        <li><strong>Device Name:</strong> A friendly name to help you identify the meter (e.g., "Main
+                            Garden", "Kitchen").</li>
+                        <li><strong>Address:</strong> The physical location where the meter is installed.</li>
+                        <li><strong>Meter Type:</strong> The model or brand of the device (Optional).</li>
+                    </ul>
+                    <p class="text-muted small"><i class="fas fa-info-circle mr-1"></i> Once registered, the system will
+                        start fetching consumption data every hour.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

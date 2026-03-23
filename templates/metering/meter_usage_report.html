@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ meter.device_name }} - Usage Report - WBMS{% endblock %}
+
+{% block content_header %}
+<div class="container-fluid">
+    <div class="row mb-2">
+        <div class="col-sm-6">
+            <h1 class="m-0">Usage Report</h1>
+        </div>
+        <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'metering:meter_list' %}">Water Meters</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'metering:meter_detail' meter.id %}">{{ meter.device_name }}</a></li>
+                <li class="breadcrumb-item active">Usage Report</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card card-primary">
+        <div class="card-header">
+            <h3 class="card-title">Usage Report - {{ meter.device_name }}</h3>
+            <div class="card-tools">
+                <a href="{% url 'metering:export_meter_report_csv' meter.id %}?start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}" class="btn btn-success">
+                    <i class="fas fa-download"></i> Export CSV
+                </a>
+                <a href="{% url 'metering:print_meter_report' meter.id %}?start_date={{ start_date|date:'Y-m-d' }}&end_date={{ end_date|date:'Y-m-d' }}" target="_blank" class="btn btn-info ml-2">
+                    <i class="fas fa-print"></i> Print
+                </a>
+                <a href="{% url 'metering:meter_detail' meter.id %}" class="btn btn-secondary ml-2">
+                    <i class="fas fa-arrow-left"></i> Back to Meter
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Date Range Selector -->
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <form method="get" class="form-inline">
+                        <div class="form-group mr-3">
+                            <label for="start_date" class="mr-2">From:</label>
+                            <input type="date" name="start_date" id="start_date" class="form-control" value="{{ start_date|date:'Y-m-d' }}">
+                        </div>
+                        <div class="form-group mr-3">
+                            <label for="end_date" class="mr-2">To:</label>
+                            <input type="date" name="end_date" id="end_date" class="form-control" value="{{ end_date|date:'Y-m-d' }}">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Generate Report
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Summary Statistics -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="info-box">
+                        <span class="info-box-icon bg-info"><i class="fas fa-tint"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Total Consumption</span>
+                            <span class="info-box-number">{{ total_consumption|floatformat:2 }} L</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-box">
+                        <span class="info-box-icon bg-success"><i class="fas fa-rupee-sign"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Total Cost</span>
+                            <span class="info-box-number">₹{{ total_cost|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-box">
+                        <span class="info-box-icon bg-warning"><i class="fas fa-calendar-day"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Avg Daily Usage</span>
+                            <span class="info-box-number">{{ avg_daily_usage|floatformat:2 }} L</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="info-box">
+                        <span class="info-box-icon bg-danger"><i class="fas fa-calculator"></i></span>
+                        <div class="info-box-content">
+                            <span class="info-box-text">Avg Daily Cost</span>
+                            <span class="info-box-number">₹{{ avg_daily_cost|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Usage Chart -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Daily Usage & Cost Trend</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="usageChart" height="100"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Usage Logs Table -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Detailed Usage Logs</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Timestamp</th>
+                                            <th>Usage (L)</th>
+                                            <th>Cost (₹)</th>
+                                            <th>Rate per 100L</th>
+                                            <th>Valve Status</th>
+                                            <th>Battery Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for log in usage_logs %}
+                                        <tr>
+                                            <td>{{ log.created_at|date:"d M Y, H:i" }}</td>
+                                            <td>{{ log.usage_liters|floatformat:2 }}</td>
+                                            <td>₹{{ log.usage_cost|floatformat:2 }}</td>
+                                            <td>₹{{ log.usage_price_per_hundred_liters|floatformat:2 }}</td>
+                                            <td>
+                                                {% if log.reading_valve_status == 'open' %}
+                                                    <span class="badge badge-success">Open</span>
+                                                {% else %}
+                                                    <span class="badge badge-danger">Closed</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if log.reading_battery_status == 'good' %}
+                                                    <span class="badge badge-success">Good</span>
+                                                {% else %}
+                                                    <span class="badge badge-warning">Low</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="6" class="text-center py-4">No usage logs found in the selected period.</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    try {
+        const chartData = JSON.parse('{{ chart_data_json|escapejs }}');
+        
+        const ctx = document.getElementById('usageChart').getContext('2d');
+        const usageChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartData.labels,
+                datasets: [
+                    {
+                        label: 'Usage (L)',
+                        data: chartData.usage,
+                        borderColor: 'rgb(54, 162, 235)',
+                        backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                        yAxisID: 'y',
+                    },
+                    {
+                        label: 'Cost (₹)',
+                        data: chartData.cost,
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                        yAxisID: 'y1',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'Usage (L)'
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Cost (₹)'
+                        },
+                        grid: {
+                            drawOnChartArea: false,
+                        },
+                    }
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error loading chart:', error);
+    }
+});
+</script>
+{% endblock %}

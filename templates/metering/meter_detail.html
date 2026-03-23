@@ -1,0 +1,351 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ meter.device_name }} - Meter Details - WBMS{% endblock %}
+
+{% block content_header %}
+<div class="container-fluid">
+    <div class="row mb-2">
+        <div class="col-sm-6">
+            <h1 class="m-0">Meter Details</h1>
+        </div>
+        <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'metering:meter_list' %}">Water Meters</a></li>
+                <li class="breadcrumb-item active">{{ meter.device_name }}</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Main Column: Meter Info + Latest Reading + Recent Logs -->
+        <div class="col-md-8">
+            <!-- Meter Information Card -->
+            <div class="card card-primary">
+                <div class="card-header">
+                    <h3 class="card-title">{{ meter.device_name }}</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Basic Information</h5>
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th width="40%">Device ID:</th>
+                                    <td><code>{{ meter.device_id }}</code></td>
+                                </tr>
+                                <tr>
+                                    <th>Device Name:</th>
+                                    <td>{{ meter.device_name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Address:</th>
+                                    <td>{{ meter.meter_address|default:"Not specified" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Meter Type:</th>
+                                    <td>{{ meter.meter_type|default:"Not specified" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Status Information</h5>
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th width="40%">Status:</th>
+                                    <td>
+                                        {% if meter.is_active %}
+                                            <span class="badge badge-success">Active</span>
+                                        {% else %}
+                                            <span class="badge badge-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Registered Date:</th>
+                                    <td>{{ meter.added_at|date:"d M Y, H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Last Sync:</th>
+                                    <td>{{ meter.last_sync|date:"d M Y, H:i"|default:"Never" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Total Usage Logs:</th>
+                                    <td>{{ meter.usage_logs.count }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Latest Reading & Valve Control Card (Mobile style) -->
+            {% if latest_log %}
+            <div class="card card-success mt-4">
+                <div class="card-header">
+                    <h3 class="card-title">Latest Reading & Control</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Cost</h5>
+                            <p style="font-size: 24px; font-weight: bold; color: #28a745;">
+                                ₹{{ latest_log.usage_cost|floatformat:2 }}
+                            </p>
+                            <p>At ₹{{ latest_log.usage_price_per_hundred_liters|floatformat:2 }} per 100L</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Valve Control</h5>
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-success valve-btn" data-action="open"
+                                    {% if latest_log.reading_valve_status == 'open' %}disabled{% endif %}>
+                                    <i class="fas fa-play"></i> Open Valve
+                                </button>
+                                <button type="button" class="btn btn-danger valve-btn" data-action="close"
+                                    {% if latest_log.reading_valve_status == 'close' %}disabled{% endif %}>
+                                    <i class="fas fa-stop"></i> Close Valve
+                                </button>
+                            </div>
+                            <p class="text-muted mt-2" id="valve-message"></p>
+                            <p>Current Status:
+                                {% if latest_log.reading_valve_status == 'open' %}
+                                    <span class="badge badge-success">Open</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Closed</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <hr>
+                    <h5>Purchase Information</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><strong>Surplus:</strong> {{ latest_log.reading_surplus_variables|default:"0" }} L</li>
+                                <li><strong>Total Purchase:</strong> {{ latest_log.reading_total_purchase_variables|default:"0" }} L</li>
+                                <li><strong>Purchase Times:</strong> {{ latest_log.reading_purchase_times|default:"0" }}</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><strong>Meter Caliber:</strong> {{ meter.meter_caliber }} L per unit</li>
+                                <li><strong>Product Version:</strong> {{ meter.product_version|default:"0x05" }}</li>
+                                <li><strong>Payment Mode:</strong> {{ meter.get_payment_mode_display }} (D3=0)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Recent Usage Logs -->
+            <div class="card card-primary mt-4">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Usage Logs</h3>
+                    <div class="card-tools">
+                        <a href="{% url 'metering:usage_log_list' %}?device_id={{ meter.device_id }}" class="btn btn-sm btn-info">
+                            View All Logs
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Usage (L)</th>
+                                <th>Cost</th>
+                                <th>Valve</th>
+                                <th>Battery</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_logs %}
+                            <tr>
+                                <td>{{ log.created_at|date:"d M Y, H:i" }}</td>
+                                <td>{{ log.usage_liters|default:"0.00" }} L</td>
+                                <td>₹{{ log.usage_cost|default:"0.00" }}</td>
+                                <td>
+                                    <span class="badge {% if log.reading_valve_status == 'open' %}badge-success{% else %}badge-danger{% endif %}">
+                                        {{ log.reading_valve_status|default:"Unknown"|title }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge {% if log.reading_battery_status == 'good' %}badge-success{% else %}badge-warning{% endif %}">
+                                        {{ log.reading_battery_status|default:"Unknown"|title }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">No usage logs recorded yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar: Quick Actions, Client Info, Statistics -->
+        <div class="col-md-4">
+            <!-- Quick Actions -->
+            <div class="card card-info">
+                <div class="card-header">
+                    <h3 class="card-title">Quick Actions</h3>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'metering:meter_update' meter.id %}" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Edit Meter Details
+                        </a>
+                        <a href="{% url 'metering:meter_billing_report' meter.id %}" class="btn btn-success">
+                            <i class="fas fa-file-invoice-dollar"></i> Billing Report
+                        </a>
+                        <a href="{% url 'metering:meter_usage_report' meter.id %}" class="btn btn-info">
+                            <i class="fas fa-chart-line"></i> Usage Report
+                        </a>
+                        <button class="btn btn-secondary" onclick="syncMeter('{{ meter.id }}')">
+                            <i class="fas fa-sync-alt"></i> Sync Now
+                        </button>
+                        <a href="{% url 'metering:meter_delete' meter.id %}" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Delete Meter
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Associated Client -->
+            {% if associated_client %}
+            <div class="card card-success mt-4">
+                <div class="card-header">
+                    <h3 class="card-title">Associated Client</h3>
+                </div>
+                <div class="card-body">
+                    <h5>{{ associated_client.get_full_name }}</h5>
+                    <p><strong>Code:</strong> {{ associated_client.code }}</p>
+                    <p><strong>Category:</strong> {{ associated_client.category.name }}</p>
+                    <p><strong>Contact:</strong> {{ associated_client.contact|default:"Not provided" }}</p>
+                    <a href="{% url 'clients:client_detail' associated_client.id %}" class="btn btn-sm btn-info">
+                        <i class="fas fa-user"></i> View Client
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="card card-warning mt-4">
+                <div class="card-header">
+                    <h3 class="card-title">No Client Assigned</h3>
+                </div>
+                <div class="card-body">
+                    <p>This meter is not assigned to any client.</p>
+                    <p>To assign a client, edit the meter details or assign through client management.</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Statistics -->
+            <div class="card card-primary mt-4">
+                <div class="card-header">
+                    <h3 class="card-title">Statistics</h3>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Total Usage Logs
+                            <span class="badge badge-primary badge-pill">{{ meter.usage_logs.count }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Total Consumption
+                            <span class="badge badge-info badge-pill">{{ total_consumption|default:"0.00" }} L</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Total Cost
+                            <span class="badge badge-success badge-pill">₹{{ total_cost|default:"0.00" }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Days Active
+                            <span class="badge badge-warning badge-pill">{{ days_active|default:"0" }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AJAX for valve control and sync -->
+<script>
+function syncMeter(meterId) {
+    if (confirm('Sync this meter now?')) {
+        fetch(`/metering/api/sync-meter/${meterId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Meter sync initiated successfully!');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error syncing meter. Please check console.');
+        });
+    }
+}
+
+$(document).ready(function() {
+    $('.valve-btn').click(function() {
+        var btn = $(this);
+        var action = btn.data('action');
+        var meterId = '{{ meter.id }}';
+
+        btn.prop('disabled', true);
+        $('#valve-message').text('Sending command...');
+
+        $.ajax({
+            url: '{% url "metering:valve_control" meter.id %}',
+            type: 'POST',
+            data: {
+                action: action,
+                csrfmiddlewaretoken: '{{ csrf_token }}'
+            },
+            dataType: 'json',
+            success: function(response) {
+                if (response.success) {
+                    $('#valve-message').text('Valve ' + action + ' command sent successfully.');
+                    setTimeout(function() {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    $('#valve-message').text('Error: ' + response.error);
+                    btn.prop('disabled', false);
+                }
+            },
+            error: function(xhr) {
+                $('#valve-message').text('Request failed: ' + xhr.responseText);
+                btn.prop('disabled', false);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

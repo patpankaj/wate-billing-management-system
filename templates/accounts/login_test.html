@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Login Test - Water Billing Management System{% endblock %}
+
+{% block login_content %}
+<div class="login-page" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh;">
+    <div class="login-box">
+        <div class="card card-outline card-primary">
+            <div class="card-header text-center">
+                <h3><b>Login Test</b></h3>
+                <p>Testing static file loading...</p>
+                <img src="{% static 'img/logo/logo.jpeg' %}" alt="Test Logo" style="max-height: 50px;">
+            </div>
+            <div class="card-body">
+                <p>If you can see this page and the logo above, the template is working correctly.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

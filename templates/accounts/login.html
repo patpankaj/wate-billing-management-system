@@ -1,0 +1,439 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Water Billing Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .water-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.1;
+        }
+        
+        .water-bg .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z' opacity='.25' fill='%23ffffff'/%3E%3Cpath d='M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z' opacity='.5' fill='%23ffffff'/%3E%3Cpath d='M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,112.48,12.24,165.56,35.4C827.93,77.22,886,95.24,951.2,90c86.53-7,172.46-45.71,248.8-84.81V0Z' fill='%23ffffff'/%3E%3C/svg%3E");
+            background-size: cover;
+            background-repeat: no-repeat;
+            animation: wave 10s linear infinite;
+        }
+        
+        .water-bg .wave:nth-child(2) {
+            animation-delay: -5s;
+            opacity: 0.7;
+        }
+        
+        .water-bg .wave:nth-child(3) {
+            animation-delay: -2s;
+            opacity: 0.4;
+        }
+        
+        @keyframes wave {
+            0% { background-position-x: 0; }
+            100% { background-position-x: 1000px; }
+        }
+        
+        .login-page {
+            width: 100%;
+            max-width: 420px;
+            animation: fadeIn 0.6s ease-out;
+            z-index: 10;
+            position: relative;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .login-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        
+        .login-box:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #4a6fcb 0%, #5d3c7e 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            border-radius: 0 !important;
+        }
+        
+        .logo-container {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo-container img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 12px;
+            border: 3px solid #FFD700;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: block;
+        }
+        
+        .card-header h3 {
+            font-size: 28px;
+            margin: 15px 0 5px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        .card-header p {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .card-header .powered-by {
+            margin-top: 10px;
+            font-size: 15px;
+        }
+        
+        .card-header .powered-by strong {
+            color: #FFD700;
+        }
+        
+        .card-body {
+            padding: 30px;
+        }
+        
+        .login-box-msg {
+            text-align: center;
+            font-size: 20px;
+            color: #444;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 25px;
+            position: relative;
+            animation: slideDown 0.4s ease-out;
+            border: none;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .close {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            font-size: 22px;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+        
+        .close:hover {
+            opacity: 1;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .input-group-text {
+            background: #f8f9fa;
+            border: none;
+            border-right: 1px solid #eee;
+            border-radius: 12px 0 0 12px !important;
+            padding: 0 20px;
+        }
+        
+        .form-control {
+            border: none;
+            border-radius: 0 12px 12px 0 !important;
+            padding: 15px 20px;
+            height: 55px;
+            background: #f8f9fa;
+            font-size: 16px;
+            box-shadow: none !important;
+        }
+        
+        .form-control:focus {
+            background: #f0f2f5;
+        }
+        
+        .form-control::placeholder {
+            color: #aaa;
+        }
+        
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 5px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn-login i {
+            margin-right: 10px;
+        }
+        
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .register-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .register-link a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+        
+        .water-drop {
+            position: absolute;
+            top: -50px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            animation: drop 4s linear infinite;
+            z-index: -1;
+        }
+        
+        @keyframes drop {
+            0% {
+                top: -50px;
+                transform: scale(0.5);
+                opacity: 0.7;
+            }
+            80% {
+                opacity: 0.5;
+            }
+            100% {
+                top: 100%;
+                transform: scale(1.2);
+                opacity: 0;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .login-page {
+                max-width: 95%;
+            }
+            
+            .card-body {
+                padding: 25px 20px;
+            }
+            
+            .card-header {
+                padding: 25px 15px;
+            }
+            
+            .card-header h3 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="water-bg">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+    
+    <!-- Water drops animation -->
+    <div class="water-drop" style="left: 10%;"></div>
+    <div class="water-drop" style="left: 20%; animation-delay: 0.5s;"></div>
+    <div class="water-drop" style="left: 30%; animation-delay: 1s;"></div>
+    <div class="water-drop" style="left: 40%; animation-delay: 1.5s;"></div>
+    <div class="water-drop" style="left: 50%; animation-delay: 2s;"></div>
+    <div class="water-drop" style="left: 60%; animation-delay: 2.5s;"></div>
+    <div class="water-drop" style="left: 70%; animation-delay: 3s;"></div>
+    <div class="water-drop" style="left: 80%; animation-delay: 3.5s;"></div>
+    <div class="water-drop" style="left: 90%; animation-delay: 4s;"></div>
+    
+    <div class="login-page" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh;">
+    <div class="login-box">
+        <div class="card card-outline card-primary">
+            <div class="card-header text-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px 8px 0 0;">
+                <div class="mb-3">
+                    <img src="{% static 'img/logo/logo.jpeg' %}" alt="Water Billing Management System" class="img-fluid" style="max-height: 60px; border-radius: 10px; border: 3px solid #FFD700;">
+                </div>
+                <h3 style="color: white; margin: 0;">
+                    <b>Water Billing</b> Management System
+                </h3>
+                <p style="color: #E8F5E8; margin-top: 5px; font-size: 14px;">
+                    Powered by <strong style="color: #FFD700;">Ankur Technologies</strong>
+                </p>
+            </div>
+
+            
+            <div class="card-body">
+                <p class="login-box-msg">Sign in to start your session</p>
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <span class="close">&times;</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="input-group mb-3">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text">
+                                <i class="fas fa-user"></i>
+                            </span>
+                        </div>
+                        <input type="text" name="username" class="form-control" placeholder="Username" required>
+                    </div>
+                    
+                    <div class="input-group mb-4">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text">
+                                <i class="fas fa-lock"></i>
+                            </span>
+                        </div>
+                        <input type="password" name="password" class="form-control" placeholder="Password" required>
+                    </div>
+                    
+                    <button type="submit" class="btn-login">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </form>
+                
+                <div class="register-link">
+                    <p class="mb-0">Don't have an account? 
+                        <a href="{% url 'accounts:register' %}" class="text-decoration-none">Register here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        $(document).ready(function() {
+            // Prevent double submission to avoid CSRF errors
+            $('form').on('submit', function() {
+                var $btn = $(this).find('button[type="submit"]');
+                if ($btn.hasClass('disabled')) return false;
+                
+                $btn.addClass('disabled').attr('disabled', 'disabled');
+                $btn.html('<i class="fas fa-spinner fa-spin"></i> Signing In...');
+                return true;
+            });
+
+            // Auto-hide alerts after 6 seconds
+
+            // Handle close button clicks
+            $('.close').click(function() {
+                $(this).parent('.alert').fadeOut('fast');
+            });
+
+            // Water drops animation
+            function createWaterDrop() {
+                const drop = $('<div class="water-drop"></div>');
+                const leftPos = Math.random() * 100;
+                const delay = Math.random() * 4;
+                
+                drop.css({
+                    left: leftPos + '%',
+                    animationDelay: delay + 's'
+                });
+                
+                $('body').append(drop);
+                
+                // Remove element after animation completes
+                setTimeout(() => {
+                    drop.remove();
+                }, 4000);
+            }
+            
+            // Create water drops periodically  
+            setInterval(createWaterDrop, 500);
+        });
+    </script>
+</body>
+</html>
